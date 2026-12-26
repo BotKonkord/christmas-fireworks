@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>For 柚子 · Merry Christmas</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:#070a12;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.card{position:absolute;bottom:max(7vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);text-align:center;width:min(calc(100% - 32px),700px);min-height:64px;display:grid;place-items:center;pointer-events:none}
+.lyric{margin:0;color:#f7faff;font-size:clamp(23px,4vw,42px);font-weight:600;letter-spacing:-.04em;line-height:1.25;text-shadow:0 2px 24px #16263e8c;animation:lyric-in .8s cubic-bezier(.2,.7,.2,1) both;white-space:nowrap;max-width:100%;font-size:clamp(21px,3.25vw,38px)}
+@keyframes lyric-in{from{opacity:0;transform:translateY(9px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+.mail{position:absolute;z-index:3;left:calc(50% + min(22vw,250px));top:43%;transform:translate(-50%,-50%);display:grid;place-items:center;width:58px;height:58px;border:1px solid #ffffff35;border-radius:20px;color:#edf7ff;background:linear-gradient(145deg,#ffffff23,#ffffff0c);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);box-shadow:0 12px 32px #00000025,inset 0 1px 0 #ffffff2b;cursor:pointer;animation:mail-wiggle 3.2s ease-in-out infinite;transition:background .25s,scale .25s;touch-action:manipulation}
+.mail:hover{background:#ffffff26;scale:1.07}.mail:active{scale:.94}.mail:focus-visible,.close:focus-visible{outline:2px solid #afdcff;outline-offset:4px}
+.mail svg{width:27px;height:27px;filter:drop-shadow(0 2px 5px #b8dfff30)}
+.mail:after{content:"";position:absolute;top:8px;right:9px;border-radius:50%;width:7px;height:7px;background:#ffaccd;box-shadow:0 0 9px #ffa5cb90}
+@keyframes mail-wiggle{0%,65%,100%{rotate:0deg}70%{rotate:-10deg}76%{rotate:9deg}82%{rotate:-6deg}88%{rotate:3deg}94%{rotate:0deg}}
+dialog{width:min(calc(100% - 40px),460px);max-height:calc(100dvh - 48px);border:1px solid #ffffff36;border-radius:30px;padding:35px 27px 31px;background:linear-gradient(145deg,#53667bd9,#263b53ed);color:#f5f8ff;box-shadow:0 28px 90px #0008,inset 0 1px 0 #ffffff22;backdrop-filter:blur(34px) saturate(140%);-webkit-backdrop-filter:blur(34px) saturate(140%);text-align:center;overflow:auto;touch-action:auto}
+dialog[open]{animation:letter-in .35s cubic-bezier(.18,.8,.22,1) both}
+dialog::backdrop{background:#07101c8c;backdrop-filter:blur(6px)}
+@keyframes letter-in{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.close{position:absolute;top:13px;right:13px;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:50%;background:#ffffff17;color:#f8fbff;cursor:pointer}.close svg{width:16px;height:16px}
+.letter-icon{display:block;margin:0 auto 15px;width:32px;height:32px;color:#f4c5d8}
+.to{font-size:25px;letter-spacing:-.035em;margin:0 0 17px;font-weight:650;color:#f8fbff}
+.message{font-size:16px;line-height:1.9;letter-spacing:.02em;margin:0;color:#e9f0fb;text-wrap:pretty}
+.sign{font-size:13px;line-height:1.4;letter-spacing:.08em;margin:22px 0 0;font-weight:500;color:#d1e0f2}
+@media(max-width:600px){.mail{left:auto;right:15px;top:41%;transform:translateY(-50%);width:47px;height:47px;border-radius:16px}.mail svg{width:23px;height:23px}.mail:after{top:6px;right:7px}.card{bottom:max(12vh,env(safe-area-inset-bottom));min-height:46px}.lyric{font-size:clamp(16px,4.25vw,25px)}}
+@media(max-height:550px) and (orientation:landscape){.card{bottom:12px;min-height:35px}.lyric{font-size:24px}.mail{top:43%;width:46px;height:46px}dialog{padding:25px 20px 22px}.message{font-size:14px;line-height:1.65}}
+@media(prefers-reduced-motion:reduce){.mail,.lyric,dialog[open]{animation:none}}
+
+</style>
+</head>
+<body>
+<canvas id="tree" aria-label="由烟花组成、缓缓旋转的圣诞树"></canvas>
+<section class="card" aria-label="歌词">
+<p class="lyric" id="lyric" aria-live="off">Merry Christmas</p>
+</section>
+<button class="mail" id="open-letter" aria-label="打开 KK 写给柚子的信" aria-haspopup="dialog">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3.5 6.5 8.5 6.4 8.5-6.4"/></svg>
+</button>
+<dialog id="letter" aria-labelledby="letter-title">
+<button class="close" id="close-letter" aria-label="关闭信件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+<svg class="letter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.6c0 4.1-8.8 9.8-8.8 9.8S3.2 12.7 3.2 8.6a4.4 4.4 0 0 1 8.8-.6 4.4 4.4 0 0 1 8.8.6Z"/></svg>
+<h1 class="to" id="letter-title">致 柚子</h1>
+<p class="message">冬日有长夜，长夜有灯。<br>遇见你以后，许多寻常的日子，有了过节的意思。<br>愿我们把日子过得慢些，好让我多爱你一会儿。</p>
+<div class="sign">by KK</div>
+</dialog>
+<script src="./config.js"></script>
+<script>
+'use strict';
+// Audio autoplay is subject to the browser's user-activation policy.
+const GIFT=window.CHRISTMAS_CONFIG;
+const TRACK=GIFT.track;
+document.title='For '+GIFT.recipient+' · Merry Christmas';
+document.getElementById('letter-title').textContent='致 '+GIFT.recipient;
+document.querySelector('.sign').textContent=GIFT.signature;
+document.querySelector('.message').replaceChildren(...GIFT.letter.flatMap((line,i)=>i?[document.createElement('br'),document.createTextNode(line)]:[document.createTextNode(line)]));
+document.getElementById('open-letter').setAttribute('aria-label','打开写给'+GIFT.recipient+'的信');
+const lyricEl=document.getElementById('lyric');
+let activeLine='',activeCue=-1;
+function showLine(line,key){if(line===activeLine&&key===activeCue)return;activeLine=line;activeCue=key;lyricEl.textContent=line;lyricEl.style.animation='none';void lyricEl.offsetWidth;lyricEl.style.animation='';}
+if(TRACK.src){
+ const song=new Audio(TRACK.src);song.loop=true;song.autoplay=true;song.preload='auto';
+ function sync(){const cue=TRACK.cues.find(c=>song.currentTime>=c.start&&song.currentTime<c.end);showLine(cue?.text||'Merry Christmas',cue?.start)}
+ function tryPlay(){if(song.paused)song.play().catch(()=>{});}
+ const activationEvents=['pointerup','touchend','click','keydown'];
+ activationEvents.forEach(e=>document.addEventListener(e,tryPlay,{passive:true}));
+ song.addEventListener('playing',()=>{activationEvents.forEach(e=>document.removeEventListener(e,tryPlay));sync()});
+ song.addEventListener('timeupdate',sync);song.addEventListener('seeked',sync);
+ song.addEventListener('error',()=>showLine('Merry Christmas',-1));
+ function captionFrame(){if(!song.paused)sync();requestAnimationFrame(captionFrame)}requestAnimationFrame(captionFrame);
+ showLine(TRACK.cues[0]?.text||'Merry Christmas',TRACK.cues[0]?.start);tryPlay();
+}else{showLine('Merry Christmas',-1);}
+const letter=document.getElementById('letter'),openLetter=document.getElementById('open-letter');
+openLetter.addEventListener('click',()=>letter.showModal());
+document.getElementById('close-letter').addEventListener('click',()=>letter.close());
+letter.addEventListener('click',e=>{if(e.target===letter){const r=letter.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)letter.close()}});
+letter.addEventListener('close',()=>openLetter.focus({preventScroll:true}));
+
+const CONFIG={
+  background:['#050609','#080c15','#111e31','#243e59','#4e7597','#749cbb'],
+  palette:[{colors:['#58E6E2','#8AF5EB'],weight:.4},{colors:['#FF8DBB','#FFC0DA'],weight:.30},{colors:['#FFD477','#FFE7A6'],weight:.25},{colors:['#FFF3E3','#F0FAFF'],weight:.05}],
+  treeHeight:570,treeRadius:207,rings:12,groupDensity:1,mainCount:27,smallCount:12,
+  bloomSpeed:.87,gravity:13,drag:0.69,trailLength:.92,trailSteps:5,
+  centerBrightness:.12,brightenTime:.52,whiteRatio:.20,whiteAlpha:.45,tailMin:.065,
+  blend:'source-over',sparkBlend:'lighter',rotationSpeed:.19,
+  star:{size:31,glow:.23,color:'#FFC0DA'},trunkBrightness:.38
+};
+const cv=document.querySelector('canvas'),ctx=cv.getContext('2d',{alpha:true}),card=document.querySelector('.card');
+document.body.style.background='radial-gradient(ellipse at 50% 93%,rgba(151,204,246,.25),transparent 47%),linear-gradient(180deg,'+CONFIG.background.map((c,i)=>c+' '+[0,32,54,73,90,100][i]+'%').join(',')+')';
+let W,H,D,scale,originY,rot=.29,velocity=CONFIG.rotationSpeed,last=0,dragging=false,down=null;
+let seed=94329; function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+const rand=(a,b)=>a+(b-a)*rnd(), TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const colors=CONFIG.palette.flatMap(x=>x.colors);
+function pickColor(){let x=rnd();for(let i=0;i<CONFIG.palette.length;i++){x-=CONFIG.palette[i].weight;if(x<0)return i}return 3}
+function resize(){W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*D);cv.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);const bottom=card.getBoundingClientRect().top;originY=Math.max(50,bottom-22);scale=Math.min((W*.94)/485,(originY-28)/650);scale=Math.max(.12,scale)}
+addEventListener('resize',resize);resize();if(document.fonts)document.fonts.ready.then(resize);
+let co=1,si=0;
+function project(x,y,z){let xx=x*co+z*si,zz=-x*si+z*co;const p=950/(950-zz);return [W/2+xx*scale*p,originY-y*scale*p,p,zz]}
+function createBurst(x,y,z,r,palette,phase,small=false,extra=false){const dur=rand(2.6,3.4),parts=[];const n=small?CONFIG.smallCount:CONFIG.mainCount;for(let i=0;i<n;i++){const v=rand(.48,1.13)*r*.83,az=rand(0,TAU),u=rand(-1,1),h=Math.sqrt(1-u*u);parts.push({vx:Math.cos(az)*h*v,vy:u*v*.93,vz:Math.sin(az)*h*v,c:palette*2+(rnd()<.34?1:0),f:rand(.55,1.0),life:rand(.77,1),glint:rnd()<CONFIG.whiteRatio,phase:rand(0,TAU),tail:rand(.68,1.15)})}return {x,y,z,r,parts,dur,phase,small,extra}}
+let bursts=[], extras=[];
+function group(x,y,z,r,p,phase,target,extra=false){target.push(createBurst(x,y,z,r,p,phase,false,extra));for(let j=0;j<2;j++){let a=rand(0,TAU),rr=r*rand(.17,.35);target.push(createBurst(x+Math.cos(a)*rr,y+rand(-.22,.29)*r,z+Math.sin(a)*rr,r*rand(.48,.65),p,phase+rand(.3,1.8),true,extra))}}
+for(let k=0;k<CONFIG.rings;k++){let t=k/(CONFIG.rings-1),y=80+t*CONFIG.treeHeight*.85,rad=CONFIG.treeRadius*Math.pow(1-t,.92),size=58-37*t;let count=Math.max(2,Math.round((11-8*t)*CONFIG.groupDensity));for(let i=0;i<count;i++){let a=TAU*i/count+k*2.399+rand(-.18,.18),rr=rad*rand(.72,.89);group(Math.cos(a)*rr,y+rand(-10,10),Math.sin(a)*rr,size*rand(.85,1.16),pickColor(),rand(0,4),bursts)}if(k%2===0&&k<9)group(rand(-1,1)*rad*.38,y+15,rand(-1,1)*rad*.38,size*.84,pickColor(),rand(0,4),bursts)}
+// Top anchor and its continuously staggered miniature bursts share the star's projection.
+const tip=CONFIG.treeHeight+14;for(let i=0;i<9;i++){let a=i*2.399,r=rand(1,11);bursts.push(createBurst(Math.cos(a)*r,tip-8-rand(0,17),Math.sin(a)*r,rand(10,20),i%3===0?1:0,i*.36,true))}
+const BINS=12; let pathBins=[];function clearBins(){pathBins=Array.from({length:colors.length*BINS},()=>[])}
+function line(color,alpha,x1,y1,x2,y2){if(alpha<.025)return;const j=clamp(Math.round(alpha*(BINS-1)),1,BINS-1);pathBins[color*BINS+j].push(x1,y1,x2,y2)}
+function pos(b,p,t){t=Math.max(0,t);let f=(1-Math.exp(-CONFIG.drag*t))/CONFIG.drag;return project(b.x+p.vx*f,b.y+p.vy*f-CONFIG.gravity*.5*t*t*(b.small?.65:1),b.z+p.vz*f)}
+let sparks=[];
+function drawBurst(b,t){let age=b.extra?t-b.phase:((t*CONFIG.bloomSpeed+b.phase)%b.dur);if(age<0||age>b.dur)return;
+ for(let p of b.parts){let life=b.dur*p.life,u=age/life;if(u>=1)continue;let head=pos(b,p,age);let fade=Math.pow(1-u,0.30),depth=clamp(.74+head[3]/650,.48,1),prev=head;
+ for(let i=1;i<=CONFIG.trailSteps;i++){let tim=Math.max(0,age-CONFIG.trailLength*p.tail*i/CONFIG.trailSteps);let next=pos(b,p,tim);const rise=CONFIG.centerBrightness+(1-CONFIG.centerBrightness)*smooth(tim/CONFIG.brightenTime),tail=CONFIG.tailMin+(1-CONFIG.tailMin)*Math.pow(1-(i-.5)/CONFIG.trailSteps,.88),a=rise*fade*tail*p.f*depth*1.65;line(p.c,a,prev[0],prev[1],next[0],next[1]);prev=next;if(tim===0)break}
+ if(age>.28){let flick=.72+.28*Math.sin(t*24+p.phase);sparks.push([head[0],head[1],p.c,fade*depth*flick*(p.glint?CONFIG.whiteAlpha:.55),p.glint&&age>.47]);}
+ }}
+function drawTrunk(t){ctx.save();ctx.globalCompositeOperation='source-over';for(let i=0;i<100;i++){let a=i*2.399,yy=(i*13.173+t*7)%99,x=Math.sin(a)*(9-yy*.055)+Math.sin(yy*.038)*3,z=Math.cos(a)*5;let p=project(x,yy,z),q=project(x+Math.sin(a)*3,yy-4,z);ctx.strokeStyle=i%3?'#FFD477':'#FFF3E3';ctx.globalAlpha=CONFIG.trunkBrightness*(.28+.7*Math.abs(Math.sin(t*6+a)))*Math.sin(Math.PI*(yy+4)/107);ctx.lineWidth=.65;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke()}ctx.restore()}
+function star(t){let [x,y,p]=project(0,tip,0);let r=CONFIG.star.size*scale*p,glow=ctx.createRadialGradient(x,y,0,x,y,r*1.55);glow.addColorStop(0,'rgba(255,225,242,.65)');glow.addColorStop(.13,'rgba(255,174,220,'+CONFIG.star.glow+')');glow.addColorStop(1,'rgba(255,170,220,0)');ctx.fillStyle=glow;ctx.fillRect(x-r*1.6,y-r*1.6,r*3.2,r*3.2);ctx.save();ctx.translate(x,y);for(let i=0;i<12;i++){let a=i*TAU/12+.06,rr=r*(i%3===0?1:i%2===0?.49:.29)*(1+.06*Math.sin(t*2+i));let g=ctx.createLinearGradient(0,0,Math.cos(a)*rr,Math.sin(a)*rr);g.addColorStop(0,'#fff3e3');g.addColorStop(.24,'#ffc0da');g.addColorStop(1,'#ffc0da00');ctx.strokeStyle=g;ctx.lineWidth=i%3===0?1.1:.62;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);ctx.stroke()}ctx.fillStyle='#fff3e3';ctx.beginPath();ctx.arc(0,0,1.7*scale,0,TAU);ctx.fill();ctx.restore()}
+function frame(ms){let t=ms/1000,dt=last?Math.min(.035,t-last):.016;last=t;if(!dragging){velocity+=(CONFIG.rotationSpeed-velocity)*dt*1.1;rot+=velocity*dt}co=Math.cos(rot);si=Math.sin(rot);ctx.clearRect(0,0,W,H);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ let halo=ctx.createRadialGradient(W/2,originY,0,W/2,originY,160*scale);halo.addColorStop(0,'rgba(139,200,234,.19)');halo.addColorStop(1,'rgba(139,200,234,0)');ctx.fillStyle=halo;ctx.fillRect(W/2-160*scale,originY-160*scale,320*scale,320*scale);drawTrunk(t);
+ clearBins();sparks=[];extras=extras.filter(b=>t-b.phase<b.dur);for(let b of bursts)drawBurst(b,t);for(let b of extras)drawBurst(b,t);
+ ctx.globalCompositeOperation=CONFIG.blend;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=clamp(1.10*scale,.65,1.25);
+ for(let c=0;c<colors.length;c++){ctx.strokeStyle=colors[c];for(let b=1;b<BINS;b++){const list=pathBins[c*BINS+b];if(!list.length)continue;ctx.globalAlpha=b/(BINS-1);ctx.beginPath();for(let i=0;i<list.length;i+=4){ctx.moveTo(list[i],list[i+1]);ctx.lineTo(list[i+2],list[i+3])}ctx.stroke()}}
+ for(let [x,y,c,a,w] of sparks){if(a<.08)continue;ctx.globalCompositeOperation=w?CONFIG.sparkBlend:CONFIG.blend;ctx.globalAlpha=a;ctx.fillStyle=w?'#FFF3E3':colors[c];ctx.beginPath();ctx.arc(x,y,clamp(scale*(w?.78:.51),.38,.95),0,TAU);ctx.fill()}
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;star(t);requestAnimationFrame(frame)}
+cv.addEventListener('pointerdown',e=>{if(down)return;down={id:e.pointerId,x:e.clientX,y:e.clientY,prev:e.clientX,time:performance.now(),moved:false};cv.setPointerCapture(e.pointerId);velocity=0});
+cv.addEventListener('pointermove',e=>{if(!down||e.pointerId!==down.id)return;if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>7){dragging=true;down.moved=true}if(dragging){let d=(e.clientX-down.prev)*.011;rot+=d;let now=performance.now();velocity=clamp(d/Math.max(.014,(now-down.time)/1000),-4,4);down.time=now}down.prev=e.clientX});
+function end(e){if(!down||e.pointerId!==down.id)return;if(!down.moved&&e.type==='pointerup'){let xx=(e.clientX-W/2)/scale,yy=(originY-e.clientY)/scale;group(xx*co,yy,xx*si,rand(43,66),pickColor(),last,extras,true);for(let i=extras.length-2;i<extras.length;i++)extras[i].phase=last+rand(.08,.24);if(extras.length>30)extras.splice(0,3)}down=null;dragging=false}
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);requestAnimationFrame(frame);
+</script>
+</body>
+</html>
